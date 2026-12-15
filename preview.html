@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>monster_common_goblin_warrior - Spine preview</title>
+<link rel="stylesheet" href="https://unpkg.com/@esotericsoftware/spine-player@4.3/dist/spine-player.css">
+<script src="https://unpkg.com/@esotericsoftware/spine-player@4.3/dist/iife/spine-player.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #201e34; font-family: system-ui, sans-serif; color: #ddd; }
+  #player { width: 100%; height: calc(100% - 40px); }
+  #bar { height: 40px; line-height: 40px; padding: 0 12px; font-size: 13px; background: #15142a; white-space: nowrap; overflow: hidden; }
+  #bar button { font: inherit; color: #ddd; background: #2c2a4a; border: 1px solid #4a4770; border-radius: 4px; padding: 3px 10px; margin-right: 4px; cursor: pointer; }
+  #bar button.on { background: #6a5acd; border-color: #8f82e6; color: #fff; }
+</style>
+</head>
+<body>
+<div id="bar"><span id="btns"></span> <span id="info">đang tải…</span></div>
+<div id="player"></div>
+<script>
+  // Phải mở qua http (không mở trực tiếp file://) vì trình duyệt chặn đọc file cục bộ.
+  var ANIMS = ["idle_1", "attack_melee", "hit", "cast", "death"];
+  var LOOP = { idle_1: true };
+  function play(name) {
+    var st = player.animationState, data = player.skeleton.data;
+    player.skeleton.setupPose ? player.skeleton.setupPose() : player.skeleton.setToSetupPose();
+    st.setAnimation(0, name, !!LOOP[name]);
+    // các animation không lặp: phát đúng 1 lần rồi dừng ở khung cuối; bấm lại nút để xem lại
+    player.play();
+    document.querySelectorAll("#btns button").forEach(function (b) { b.className = b.dataset.a === name ? "on" : ""; });
+    document.getElementById("info").textContent = "Spine " + data.version + " · " + name + " · " +
+      data.findAnimation(name).duration.toFixed(2) + " giây" + (LOOP[name] ? " · lặp" : "");
+  }
+  window.player = new spine.SpinePlayer("player", {
+    skeleton: "monster_common_goblin_warrior.json",
+    atlas: "monster_common_goblin_warrior.atlas",
+    animation: "idle_1",
+    premultipliedAlpha: true,
+    backgroundColor: "#201e34",
+    showControls: true,
+    viewport: { x: -420, y: -40, width: 1260, height: 640, padLeft: 0, padRight: 0, padTop: 0, padBottom: 0 },
+    success: function (p) {
+      var box = document.getElementById("btns");
+      ANIMS.forEach(function (a) {
+        var b = document.createElement("button"); b.textContent = a; b.dataset.a = a;
+        b.onclick = function () { play(a); }; box.appendChild(b);
+      });
+      play("idle_1");
+    },
+    error: function (p, msg) { document.getElementById("info").textContent = "LỖI: " + msg; }
+  });
+</script>
+</body>
+</html>
